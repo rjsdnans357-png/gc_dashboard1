@@ -224,6 +224,47 @@
     sel.innerHTML = opts.join('');
     sel.value = state.gu;
     renderTable();
+    renderGuTable();
+  }
+
+  // 자치구별 현황표 (전체 대여소 수 / 선발 수 / 평균 이용건수)
+  var guSort = { key: 'n', dir: -1 };
+
+  function renderGuTable() {
+    var g = {};
+    STATIONS.forEach(function (s) {
+      var o = g[s.gu] || (g[s.gu] = { gu: s.gu, n: 0, sumAll: 0, sel: 0, sumSel: 0 });
+      o.n++; o.sumAll += s.avg;
+      if (state.selected.has(s.id)) { o.sel++; o.sumSel += s.avg; }
+    });
+    var rows = Object.keys(g).map(function (k) {
+      var o = g[k];
+      o.avgAll = o.sumAll / o.n;
+      o.avgSel = o.sel ? o.sumSel / o.sel : null;
+      return o;
+    });
+    var key = guSort.key, dir = guSort.dir;
+    rows.sort(function (a, b) {
+      if (key === 'gu') return dir * a.gu.localeCompare(b.gu, 'ko');
+      var x = a[key], y = b[key];
+      if (x === null) return 1;
+      if (y === null) return -1;
+      return dir * (x - y) || a.gu.localeCompare(b.gu, 'ko');
+    });
+    $('guTable').querySelector('tbody').innerHTML = rows.map(function (o) {
+      return '<tr><td>' + esc(o.gu) + '</td><td class="num">' + o.n + '</td><td class="num">' + o.sel +
+        '</td><td class="num">' + fmt(o.avgAll, 1) + '</td><td class="num">' + (o.avgSel === null ? '-' : fmt(o.avgSel, 1)) + '</td></tr>';
+    }).join('');
+    var sumSel = 0, nSel = 0, sumAll = 0;
+    rows.forEach(function (o) { sumSel += o.sumSel; nSel += o.sel; sumAll += o.sumAll; });
+    $('guTable').querySelector('tfoot').innerHTML = '<tr><td>합계/전체 평균</td><td class="num">' + STATIONS.length +
+      '</td><td class="num">' + nSel + '</td><td class="num">' + fmt(sumAll / STATIONS.length, 1) +
+      '</td><td class="num">' + (nSel ? fmt(sumSel / nSel, 1) : '-') + '</td></tr>';
+    Array.prototype.forEach.call(document.querySelectorAll('#guTable th'), function (th) {
+      var on = th.getAttribute('data-k') === key;
+      th.classList.toggle('sorted', on);
+      th.setAttribute('data-dir', on ? (dir === 1 ? '▲' : '▼') : '');
+    });
   }
 
   function renderTable() {
@@ -302,6 +343,14 @@
     $('guSelect').value = state.gu;
     renderTable();
     $('tbl').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  document.querySelector('#guTable thead').addEventListener('click', function (e) {
+    var th = e.target.closest('th');
+    if (!th) return;
+    var k = th.getAttribute('data-k');
+    if (guSort.key === k) guSort.dir *= -1;
+    else { guSort.key = k; guSort.dir = k === 'gu' ? 1 : -1; }
+    renderGuTable();
   });
   document.querySelector('#tbl thead').addEventListener('click', function (e) {
     var th = e.target.closest('th');

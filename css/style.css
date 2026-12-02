@@ -77,6 +77,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px s
 .gubar .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 
 .tablewrap { overflow: auto; max-height: 520px; border: 1px solid var(--line); border-radius: 10px; }
+.tablewrap.short { max-height: 420px; }
+tfoot td { position: sticky; bottom: 0; background: var(--card); font-weight: 700; border-top: 2px solid var(--line); }
+th small { font-weight: 400; color: var(--muted); }
+#guTable tbody tr { cursor: default; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; }
 th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 th { position: sticky; top: 0; background: var(--card); cursor: pointer; user-select: none; z-index: 1; }
